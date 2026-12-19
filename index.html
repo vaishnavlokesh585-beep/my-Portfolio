@@ -137,7 +137,7 @@ footer{flex-direction:column;gap:4px;text-align:center}}
 .lb{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.94);display:none;overflow:auto;padding:64px 12px 28px;-webkit-overflow-scrolling:touch}.lb.open{display:block}
 .lb img{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:8px;background:#0c0c0f}.lb.wide img{max-width:none;width:900px}
 .lb .lx{position:fixed;top:12px;right:12px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:22px;z-index:2;color:#fff}
-.mv.gal img{cursor:zoom-in}.mv.gal>.vn{flex:0 0 auto;align-self:center}.vn .rg{margin-left:8px;padding:6px 14px;border:1px solid var(--o);border-radius:999px;color:var(--o)}
+.mv.gal img{cursor:zoom-in}.mv.gal>.vn{flex:0 0 auto;align-self:center}
 .mv.gal img.tall{height:min(62vh,480px);object-fit:cover;object-position:top}
 @media(max-width:360px){h1{font-size:15.5vw}.sk{padding:14px}.sk h3{font-size:16px}.btn{padding:14px 20px}.st b{font-size:34px}}
 @media(hover:none){.sk{transform:none!important}}
@@ -342,7 +342,6 @@ pg.onclick=e=>{const c=e.target.closest('.card');if(!c)return;const p=P[c.datase
   $('#mv').style.cssText=`--c1:${p.a}66;--c2:${p.b}`;{const mv=$('#mv');mv.className='mv'+(p.im?' gal':'')+(p.vs?' vs':'');mv.innerHTML=(p.vs?`<video controls playsinline preload="metadata" poster="${p.vs[0][1]}"></video><p class="vn" aria-live="polite"></p><div class="vt">${p.vs.map((x,i)=>`<button type="button" data-i="${i}" aria-label="Play ${x[2]}" aria-current="${!i}" style="background-image:url(${x[1]})"><span>${x[2]}</span></button>`).join('')}</div>`:'')+(p.v?`<video controls playsinline preload="none" poster="${p.im[0][0]}" src="${p.v}"></video>`:'')+(p.im?p.im.slice(p.v||p.vs||p.nc?1:0).map(x=>`<img src="${x[0]}" alt="${x[1]}" decoding="async">`).join(''):'')}$('#mv').dataset.k=p.t;if(p.im&&p.im.length>1)loadGallery(p,$('#mv'));if(p.vs)loadVideo($('#mv video'),p.vs[0][0],$('#mv .vn'));$('#mcat').textContent=p.c;$('#mtitle').textContent=p.t;$('#mdesc').textContent=p.d;
   $('#mproc').innerHTML=p.p.map(x=>`<li>${x}</li>`).join('');$('#mtools').innerHTML=p.k.map(x=>`<span>${x}</span>`).join('');$('#mtl').style.display=p.k.length?'':'none';{const a=$('#mlink');a.style.display=p.u?'inline-flex':'none';if(p.u)a.href=p.u}
   md.classList.add('open');document.body.style.overflow='hidden';$('.x').focus()};
-const gcache={};
 function loadGallery(p,mv){
   if(!p.im)return;
   p.im.forEach((x,i)=>{if(i===0)return;const im=new Image();im.onload=()=>{if(im.naturalHeight/im.naturalWidth>2.2)im.classList.add('tall')};im.src=x[0];im.alt=x[1]||'';im.decoding='async';mv.appendChild(im)});
@@ -373,7 +372,7 @@ async function loadVideo(v,src,note){
     if(v.dataset.want===src){v.src=u;note.textContent=''}
   }catch(e){if(v.dataset.want===src){v.src=src;v.load()}}
 }
-$('#mv').addEventListener('click',e=>{const rg=e.target.closest('.rg');if(rg){loadGallery(P[last.dataset.i],$('#mv'));return}const rt=e.target.closest('.rt');if(rt){const v=$('#mv video');loadVideo(v,v.dataset.want,$('#mv .vn'));return}const b=e.target.closest('.vt button');if(!b)return;const x=P[last.dataset.i].vs[b.dataset.i],v=$('#mv video');v.pause();v.poster=x[1];v.removeAttribute('src');v.load();loadVideo(v,x[0],$('#mv .vn'));$$('.vt button',$('#mv')).forEach(k=>k.setAttribute('aria-current',k===b))});
+$('#mv').addEventListener('click',e=>{const rt=e.target.closest('.rt');if(rt){const v=$('#mv video');loadVideo(v,v.dataset.want,$('#mv .vn'));return}const b=e.target.closest('.vt button');if(!b)return;const x=P[last.dataset.i].vs[b.dataset.i],v=$('#mv video');v.pause();v.poster=x[1];v.removeAttribute('src');v.load();loadVideo(v,x[0],$('#mv .vn'));$$('.vt button',$('#mv')).forEach(k=>k.setAttribute('aria-current',k===b))});
 const close=()=>{const v=$('#mv video');v&&(v.pause(),v.removeAttribute('src'),v.load());md.classList.remove('open');document.body.style.overflow='';last&&last.focus()};
 $('.x').onclick=close;md.onclick=e=>{if(e.target===md)close()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&md.classList.contains('open'))close()});
@@ -411,25 +410,29 @@ try{if(window.THREE&&!reduce){
     G.rotation.y=tx*.7;G.rotation.x=-ty*.5;sm.forEach(m=>{m.rotation.x+=m.userData.s;m.rotation.y+=m.userData.s});R.render(S,C)})();
 }}catch(e){console.warn('3D scene skipped',e)}
 
-/* cinematic intro: shows first on every visit, never again while moving between sections */
+/* cinematic intro: fail open so an intro error can never block portfolio navigation */
 (function(){
   const it=$('#intro');if(!it)return;
   const parts=['header','main','footer'].map(q=>$(q)).filter(Boolean);
   const free=()=>{document.body.classList.remove('intro-on');parts.forEach(e=>e.removeAttribute('inert'))};
-  if(location.hash.length>1){it.remove();return}            // a link straight to a section skips the intro
-  document.body.classList.add('intro-on');parts.forEach(e=>e.setAttribute('inert',''));
-  requestAnimationFrame(()=>{it.classList.add('go');it.focus({preventScroll:true})});
+  const enter=(fast=true)=>{if(done)return;done=true;it.classList.add('out');if(fast)it.classList.add('fast');free();setTimeout(()=>it.remove(),fast?600:1800)};
   let done=false,run=!reduce;
-  const cv=$('#iCv'),cx=cv.getContext('2d');let W,H;const sz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};sz();addEventListener('resize',sz);
-  const small=innerWidth<700,P=Array.from({length:small?26:64},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+.6,v:Math.random()*.6+.2,a:Math.random()*6.28,s:Math.random()*.02+.005,k:Math.random()}));
-  const S=Array.from({length:7},()=>({x:Math.random()*innerWidth,y:innerHeight*(.55+Math.random()*.5),r:(small?120:250)+Math.random()*170,v:.15+Math.random()*.2,o:.05+Math.random()*.06}));
-  (function frame(t){if(!run||done)return;requestAnimationFrame(frame);if(document.hidden)return;cx.clearRect(0,0,W,H);
-    S.forEach(s=>{s.y-=s.v;s.x+=Math.sin(t/4000+s.r)*.25;if(s.y<-s.r)s.y=H+s.r;const g=cx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r);g.addColorStop(0,`rgba(255,110,20,${s.o})`);g.addColorStop(1,'rgba(255,110,20,0)');cx.fillStyle=g;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.3);cx.fill()});
-    P.forEach(p=>{p.y-=p.v;p.x+=Math.sin(p.a+=p.s)*.4;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.fillStyle=`rgba(255,${140+p.k*80|0},40,${.3+.45*Math.abs(Math.sin(p.a))})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()})})(0);
-  function enter(fast){if(done)return;done=true;it.classList.add('out');if(fast)it.classList.add('fast');
-    setTimeout(()=>{free();scrollTo(0,0)},fast?60:650);setTimeout(()=>it.remove(),fast?600:1800)}
-  $('#iEnter').addEventListener('click',()=>enter(false));$('#iSkip').addEventListener('click',()=>enter(true));
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!done)enter(true)});
+  const skip=()=>enter(true);
+  $('#iEnter').addEventListener('click',()=>enter(false));$('#iSkip').addEventListener('click',skip);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!done)skip()});
+  // Register exits before canvas work, and auto-open content regardless of rendering support.
+  setTimeout(skip,7000);
+  try{
+    if(location.hash.length>1){it.remove();return}
+    document.body.classList.add('intro-on');parts.forEach(e=>e.setAttribute('inert',''));
+    requestAnimationFrame(()=>{if(!done){it.classList.add('go');it.focus({preventScroll:true})}});
+    const cv=$('#iCv'),cx=cv.getContext('2d');if(!cx)throw new Error('Canvas unavailable');let W,H;const sz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};sz();addEventListener('resize',sz);
+    const small=innerWidth<700,P=Array.from({length:small?26:64},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+.6,v:Math.random()*.6+.2,a:Math.random()*6.28,s:Math.random()*.02+.005,k:Math.random()}));
+    const S=Array.from({length:7},()=>({x:Math.random()*innerWidth,y:innerHeight*(.55+Math.random()*.5),r:(small?120:250)+Math.random()*170,v:.15+Math.random()*.2,o:.05+Math.random()*.06}));
+    (function frame(t){if(!run||done)return;requestAnimationFrame(frame);if(document.hidden)return;cx.clearRect(0,0,W,H);
+      S.forEach(s=>{s.y-=s.v;s.x+=Math.sin(t/4000+s.r)*.25;if(s.y<-s.r)s.y=H+s.r;const g=cx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r);g.addColorStop(0,`rgba(255,110,20,${s.o})`);g.addColorStop(1,'rgba(255,110,20,0)');cx.fillStyle=g;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.3);cx.fill()});
+      P.forEach(p=>{p.y-=p.v;p.x+=Math.sin(p.a+=p.s)*.4;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.fillStyle=`rgba(255,${140+p.k*80|0},40,${.3+.45*Math.abs(Math.sin(p.a))})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()})})(0);
+  }catch(e){console.warn('Intro animation skipped',e);skip()}
 })();
 </script>
 </body>
